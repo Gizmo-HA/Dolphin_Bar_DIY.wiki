@@ -1,6 +1,6 @@
 </html><!--EndFragment-->
 </body>
-</html>*Note: the links and images in this document may point to external sources. Please review them before opening.*
+
 
 # DolphinBar DIY — Open-Source Wii Connector for Android & PC (Pico 2 W)
 
