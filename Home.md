@@ -1,7 +1,3 @@
-</html><!--EndFragment-->
-</body>
-
-
 # DolphinBar DIY — Open-Source Wii Connector for Android & PC (Pico 2 W)
 
 > **Alternative Project Names:** *DolphinBar DIY* / *Pico Wii Connector* / *DolphinBar-Like Adapter*  
