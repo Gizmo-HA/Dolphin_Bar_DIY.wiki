@@ -8,17 +8,18 @@
 
 ## Table of Contents
 
-1. [[Project Motivation & Origin](https://www.google.com/url?q=%231-project-motivation--origin)](#1-project-motivation--origin)
-2. [[Engineering Approach: Why the Raspberry Pi Pico 2 W?](https://www.google.com/url?q=%232-engineering-approach-why-the-raspberry-pi-pico-2-w)](#2-engineering-approach-why-the-raspberry-pi-pico-2-w)
-3. [[Key Features](https://www.google.com/url?q=%233-key-features)](#3-key-features)
-4. [[Requirements & Bill of Materials (BOM)](https://www.google.com/url?q=%234-requirements--bill-of-materials-bom)](#4-requirements--bill-of-materials-bom)
-5. [[Hardware & Electrical Schematics (Full DolphinBar Build)](https://www.google.com/url?q=%235-hardware--electrical-schematics-full-dolphinbar-build)](#5-hardware--electrical-schematics-full-dolphinbar-build)
-6. [[Software Architecture & Modules](https://www.google.com/url?q=%236-software-architecture--modules)](#6-software-architecture--modules)
-7. [[Quick Start: Build, Flash & Play](https://www.google.com/url?q=%237-quick-start-build-flash--play)](#7-quick-start-build-flash--play)
-8. [[Roadmap & Future Improvements](https://www.google.com/url?q=%238-roadmap--future-improvements)](#8-roadmap--future-improvements)
-9. [[Sources](https://www.google.com/url?q=%239-sources)](#9-sources)
+1. [Project Motivation & Origin](#1-project-motivation--origin)
+2. [Engineering Approach: Why the Raspberry Pi Pico 2 W?](#2-engineering-approach-why-the-raspberry-pi-pico-2-w)
+3. [Key Features](#3-key-features)
+4. [Requirements & Bill of Materials (BOM)](#4-requirements--bill-of-materials-bom)
+5. [Hardware & Electrical Schematics (Full DolphinBar Build)](#5-hardware--electrical-schematics-full-dolphinbar-build)
+6. [Software Architecture & Modules](#6-software-architecture--modules)
+7. [Quick Start: Build, Flash & Play](#7-quick-start-build-flash--play)
+8. [Roadmap & Future Improvements](#8-roadmap--future-improvements)
+9. [Sources](#9-sources)
 
 ---
+
 
 ## 1. Project Motivation & Origin
 
@@ -31,7 +32,9 @@ However, connecting real Wii peripherals to an unrooted Android device hits an i
 2. **Standard USB Bluetooth dongles (*Bluetooth HCI Passthrough*)** are not supported on Android without root-level kernel access.
 3. **Commercial Mayflash DolphinBar (`W010`) units** solve this by acting as a standalone Bluetooth-to-USB HID bridge (**Mode 4**), which Dolphin on Android natively supports via USB OTG. Unfortunately, the commercial DolphinBar currently costs around **36 EUR**, which is steep if you **already own a battery-powered infrared (IR) LED sensor bar** (or an original Wii bar) and simply need the wireless USB bridge.
 
-**DolphinBar DIY** was born from this exact need: building a **low-cost (under 8–10 EUR), open-source, drop-in replacement** for the commercial DolphinBar using a **Raspberry Pi Pico 2 W**, capable of spoofing the exact Mode 4 USB identity expected by Dolphin while adding modern diagnostics via a toggleable, password-protected Wi-Fi Web Dashboard.
+**DolphinBar DIY** was born from this exact need: building a **low-cost (under 8–10 EUR), open-source, drop-in replacement** for the commercial DolphinBar using a **Raspberry Pi Pico 2 W**, capable of spoofing the exact Mode 4 USB identity expected by Dolphin while adding modern diagnostics via a toggleable, password-protected Wi-Fi Web Dashboard. 
+
+This project has been done with heavy help of AI. 
 
 ---
 
@@ -41,7 +44,7 @@ Creating a faithful DolphinBar replacement requires bridging two worlds simultan
 - Standard `ESP32-S3` / `ESP32-C3` / `ESP32-C6` boards have native USB or Wi-Fi, **but only support Bluetooth Low Energy (BLE)**—they cannot talk to Wiimotes, which strictly use **Bluetooth Classic (BR/EDR)**.
 - Classic `ESP32` (WROOM) chips support Bluetooth Classic, **but lack native USB OTG hardware**, relying on a UART-to-USB bridge chip that cannot emulate a composite USB HID device.
 
-The **Raspberry Pi Pico 2 W** hits the sweet spot:
+    The **Raspberry Pi Pico 2 W** hits the sweet spot:
 
 | Technical Requirement | Raspberry Pi Pico 2 W Capability | Benefit for DolphinBar DIY |
 | :--- | :--- | :--- |
@@ -98,10 +101,10 @@ If you already own a battery-powered IR sensor bar (like the user setup that ins
 
 | Qty | Component | Notes | Est. Cost |
 | :---: | :--- | :--- | :---: |
-| 1 | **Raspberry Pi Pico 2 W** | Must be the **W** (Wireless) model (`RP2350` + `CYW43439`). | ~7 EUR |
+| 1 | **Raspberry Pi Pico 2 W** | Must be the **W** (Wireless) model (`RP2350` + `CYW43439`). | ~12 EUR |
 | 1 | **USB OTG Adapter / Cable** | Micro-USB to USB-C (for Android phones/tablets). | ~2 EUR |
 | 1 | *Existing Battery IR Sensor Bar* | Only needed for pointer menus & IR-aiming games. | *Owned* |
-| **Total** | | | **~9 EUR** |
+| **Total** | | | **~14 EUR** |
 
 ### Configuration B: Full Standalone "DolphinBar DIY" (Integrated IR LEDs & Buttons)
 For makers who want to build a complete, USB-powered infrared sensor bar + Bluetooth adapter in a single enclosure:
@@ -134,35 +137,8 @@ $$R = \frac{V_{\text{BUS}} - V_{\text{LED\_pair}}}{I_{\text{branch}}} = \frac{5.
 
 Total IR current drawn from USB `VBUS` is only $2 \times 53\text{ mA} \approx 106\text{ mA}$, well within smartphone USB OTG power budgets, and `GPIO 16` can turn the LEDs completely off in USB Suspend or when Mode 4 is idle!
 
-### Complete Wiring Schematic (ASCII)
+<img width="1536" height="1024" alt="Schéma Raspberry Pi Pico 2 W corrigé" src="https://github.com/user-attachments/assets/c95ab7b0-13ae-4f73-bf0d-ae66e46ff576" />
 
-```text
-                       RASPBERRY PI PICO 2 W
-                    +-------------------------+
-  USB OTG (Android) | [Micro-USB]             |
-  ==================|                         |
-                    |  Pin 40 (VBUS +5V) o----+------------------------+
-                    |                         |                        |
-   +---[BTN SYNC]---+--o GP14 (Pin 19)        |        LEFT CLUSTER    |    RIGHT CLUSTER
-   |  (Optional)    |                         |       (2x 940nm IR)    |    (2x 940nm IR)
-   |                |                         |            |           |         |
-   +---[BTN MODE]---+--o GP15 (Pin 20)        |         [47 Ohm]       |      [47 Ohm]
-   |  (Optional)    |                         |            |           |         |
-   |                |                         |          (IR1)         |       (IR3)
-  ===               |                         |            v           |         v
-  GND (Pin 18/38)   |                         |          (IR2)         |       (IR4)
-                    |                         |            v           |         v
-                    |                         |            +-----+-----+---------+
-                    |                         |                  |
-                    |                         |                  | (Drain)
-                    |    GP16 (Pin 21) o------+--[100 Ohm]--+--||  N-MOSFET (AO3400 / 2N7000)
-                    |                         |             |  ||--+ (Source)
-                    +-------------------------+             |      |
-                                                          [10k]    |
-                                                            |      |
-                                                           ===    ===
-                                                           GND    GND
-```
 
 ### Pinout Summary Table
 
@@ -181,43 +157,34 @@ Total IR current drawn from USB `VBUS` is only $2 \times 53\text{ mA} \approx 10
 
 ### Data Flow Overview
 
-```text
-+-------------------+    Bluetooth Classic     +---------------------------------------+
-| Wiimote (-TR) #1  | <== L2CAP 0x11 / 0x13 ==>|                                       |
-| + Nunchuk         |     (100 Hz Raw HID)     |        RASPBERRY PI PICO 2 W          |
-+-------------------+                          |                                       |
-         ...                                   |  +---------------------------------+  |   USB OTG (057e:0306)
-+-------------------+    Bluetooth Classic     |  | bt_wiimote.c (BTstack Host)     |  |   4x Composite HID
-| Wii Balance Board | <== L2CAP 0x11 / 0x13 ==>|  | - Reversed MAC PIN Pairing      |--+======================> Dolphin
-| (Slot 4)          |                          |  | - Combo Sniffer (HOME + D-Pad)  |  |  usb_descriptors.c     (Android / PC)
-+-------------------+                          |  | - Sensor Decoder & Forced MAC   |  |  (TinyUSB Mode 1..4)
-                                               |  +----------------+----------------+  |
-                                               |                   |                   |
-                                               |                   v (25 Hz Decimated) |
-                                               |  +---------------------------------+  |   WPA2 Wi-Fi AP
-                                               |  | web_server.c (lwIP + DHCP)      |<~+~~~~~~~~~~~~~~~~~~~~~~> Browser
-                                               |  | - HTTP Basic Auth               |  |  (Toggleable Radio)    192.168.4.1
-                                               |  | - HTML5 Canvas IR & CoG Tester  |  |
-                                               |  +---------------------------------+  |
-                                               +---------------------------------------+
-```
+<img width="2000" height="1120" alt="pico2w_architecture" src="https://github.com/user-attachments/assets/1ea59f35-0e10-43b3-afc4-654594acf307" />
 
-### Repository Structure & Module Breakdown
+
+
+### Repository Structure & Module Roles
+
+All dependencies—including the lightweight UDP DHCP server and `lwIP` configuration—are self-contained in the repository so you do not need external files from `pico-examples`:
 
 ```text
 dolphinbar-diy/
-├── CMakeLists.txt        # Build script targeting pico2_w (BTstack Classic + TinyUSB + lwIP)
-├── btstack_config.h      # Allocates 4 simultaneous HCI connections, 10 L2CAP channels & NVM keys
-├── tusb_config.h         # Configures Full-Speed USB Device with 4 independent HID instances
-├── dolphinbar.h          # Shared state structures (4 controller slots, sensor data, Flash config)
-├── usb_descriptors.c     # Dynamic USB descriptors: Mode 4 (057e:0306) & Modes 1A/1B/2/3 (0079:180x)
-├── bt_wiimote.c          # Bluetooth Classic L2CAP host, -TR 0xA2 output framing, PIN calc & combos
-├── web_server.c          # WPA2 Access Point, HTTP Basic Auth, JSON API & HTML5/Canvas Test UI
-├── main.c                # Main loop, clean USB re-enumeration, optional GPIO buttons & Flash storage
-└── dhcpserver/           # Lightweight DHCP server from Raspberry Pi pico-examples
-    ├── dhcpserver.c
-    └── dhcpserver.h
+├── CMakeLists.txt          # Complete build script (auto-packs web/index.html -> web_ui.h)
+├── btstack_config.h
+├── tusb_config.h
+├── lwipopts.h
+├── dolphinbar.h            # Updated: Nunchuk state, saved MACs, per-MAC key erase & rumble/LED test shared header
+├── usb_descriptors.c
+├── bt_wiimote.c            # Updated: 4-deep TX FIFO, unencrypted Nunchuk init & parser Bluetooth Classic L2CAP + Nunchuk + Balance Board bridge
+├── web_server.c            # Updated: Serves gzipped web/index.html + full JSON API
+├── main.c
+├── dhcpserver/
+│   ├── dhcpserver.c
+│   └── dhcpserver.h
+├── tools/
+│   └── html_to_header.py   # Compresses web/index.html -> build/generated/web_ui.h
+└── web/
+    └── index.html          # Full interactive test & configuration UI (works offline in Demo Mode!)
 ```
+
 
 #### Detailed Role of Each Software Module
 1. **`CMakeLists.txt` & Stack Headers (`btstack_config.h`, `tusb_config.h`):**
@@ -241,60 +208,191 @@ dolphinbar-diy/
 
 ---
 
-## 7. Quick Start: Build, Flash & Play
+## 7. Network Stack Configuration (`lwipopts.h`)
 
-### 1. Prerequisites
-- **Pico C/C++ SDK `2.1.0` or newer** installed with `PICO_SDK_PATH` exported in your environment.
-- `cmake` ($\ge 3.22$), `ninja` or `make`, and `arm-none-eabi-gcc`.
+When compiling `pico_cyw43_arch_lwip_threadsafe_background` via CMake, the Pico SDK expects an `lwipopts.h` header in the project include path (`${CMAKE_CURRENT_LIST_DIR}`). Our configuration is specifically tuned for the `RP2350`'s $520\text{ KB}$ SRAM, $\approx 22\text{ Hz}$ JSON telemetry polling, and clean Wi-Fi Access Point restarts (`SO_REUSE = 1`).
 
-### 2. Build the Firmware
+```c
+// lwipopts.h
+#ifndef _LWIPOPTS_H
+#define _LWIPOPTS_H
+
+// ============================================================================
+// Core Architecture: Required for pico_cyw43_arch_lwip_threadsafe_background
+// ============================================================================
+#define NO_SYS                          1
+#define LWIP_SOCKET                     0
+#define LWIP_NETCONN                    0
+
+// Must be 0 in threadsafe_background mode (libc malloc is not IRQ-safe)
+#define MEM_LIBC_MALLOC                 0
+#define MEMP_MEM_MALLOC                 0
+
+// ============================================================================
+// Memory & Buffer Sizing (Tuned for RP2350 520 KB SRAM + 22 Hz HTTP Polling)
+// ============================================================================
+#define MEM_ALIGNMENT                   4
+#define MEM_SIZE                        16384
+#define MEMP_NUM_PBUF                   24
+#define PBUF_POOL_SIZE                  24
+#define MEMP_NUM_ARP_QUEUE              10
+#define MEMP_NUM_UDP_PCB                6
+#define MEMP_NUM_TCP_PCB                8
+#define MEMP_NUM_TCP_PCB_LISTEN         4
+#define MEMP_NUM_TCP_SEG                32
+#define MEMP_NUM_SYS_TIMEOUT            (LWIP_NUM_SYS_TIMEOUT_INTERNAL + 2)
+
+// ============================================================================
+// Protocol Support (IPv4, ARP, ICMP, UDP for DHCP Server, TCP for Web UI)
+// ============================================================================
+#define LWIP_IPV4                       1
+#define LWIP_IPV6                       0
+#define LWIP_ARP                        1
+#define LWIP_ETHERNET                   1
+#define LWIP_ICMP                       1
+#define LWIP_RAW                        1
+#define LWIP_UDP                        1
+#define LWIP_TCP                        1
+#define LWIP_DNS                        1
+#define LWIP_DHCP                       1
+
+// Disable ARP/ACD checks to speed up local IP assignment
+#define DHCP_DOES_ARP_CHECK             0
+#define LWIP_DHCP_DOES_ACD_CHECK        0
+
+// ============================================================================
+// TCP Tuning & Fast Wi-Fi AP Restart Support
+// ============================================================================
+#define TCP_MSS                         1460
+#define TCP_WND                         (8 * TCP_MSS)
+#define TCP_SND_BUF                     (8 * TCP_MSS)
+#define TCP_SND_QUEUELEN                ((4 * (TCP_SND_BUF) + (TCP_MSS - 1)) / (TCP_MSS))
+#define TCP_LISTEN_BACKLOG              1
+
+// Allows immediate port 80 re-binding when toggling Wi-Fi OFF -> ON
+#define SO_REUSE                        1
+
+// Fast checksum algorithm optimized for 32-bit ARM Cortex-M33
+#define LWIP_CHKSUM_ALGORITHM           3
+
+// ============================================================================
+// Network Interface Callbacks
+// ============================================================================
+#define LWIP_NETIF_STATUS_CALLBACK      1
+#define LWIP_NETIF_LINK_CALLBACK        1
+#define LWIP_NETIF_HOSTNAME             1
+#define LWIP_NETIF_TX_SINGLE_PBUF       1
+
+// ============================================================================
+// Diagnostics & Statistics (Disabled in Release for Minimal Overhead)
+// ============================================================================
+#ifndef NDEBUG
+#define LWIP_DEBUG                      1
+#define LWIP_STATS                      1
+#define LWIP_STATS_DISPLAY              1
+#else
+#define LWIP_DEBUG                      0
+#define LWIP_STATS                      0
+#define LWIP_STATS_DISPLAY              0
+#endif
+
+#define ETHARP_DEBUG                    LWIP_DBG_OFF
+#define NETIF_DEBUG                     LWIP_DBG_OFF
+#define PBUF_DEBUG                      LWIP_DBG_OFF
+#define API_LIB_DEBUG                   LWIP_DBG_OFF
+#define API_MSG_DEBUG                   LWIP_DBG_OFF
+#define SOCKETS_DEBUG                   LWIP_DBG_OFF
+#define ICMP_DEBUG                      LWIP_DBG_OFF
+#define INET_DEBUG                      LWIP_DBG_OFF
+#define IP_DEBUG                        LWIP_DBG_OFF
+#define IP_REASS_DEBUG                  LWIP_DBG_OFF
+#define RAW_DEBUG                       LWIP_DBG_OFF
+#define MEM_DEBUG                       LWIP_DBG_OFF
+#define MEMP_DEBUG                      LWIP_DBG_OFF
+#define SYS_DEBUG                       LWIP_DBG_OFF
+#define TCP_DEBUG                       LWIP_DBG_OFF
+#define TCP_INPUT_DEBUG                 LWIP_DBG_OFF
+#define TCP_OUTPUT_DEBUG                LWIP_DBG_OFF
+#define TCP_RTO_DEBUG                   LWIP_DBG_OFF
+#define TCP_CWND_DEBUG                  LWIP_DBG_OFF
+#define TCP_WND_DEBUG                   LWIP_DBG_OFF
+#define TCP_FR_DEBUG                    LWIP_DBG_OFF
+#define TCP_QLEN_DEBUG                  LWIP_DBG_OFF
+#define TCP_RST_DEBUG                   LWIP_DBG_OFF
+#define UDP_DEBUG                       LWIP_DBG_OFF
+#define DHCP_DEBUG                      LWIP_DBG_OFF
+
+#endif // _LWIPOPTS_H
+```
+
+### How CMake Detects `lwipopts.h`
+No additional CMake target is needed. Because `${CMAKE_CURRENT_LIST_DIR}` is listed inside `target_include_directories(pico_dolphinbar PRIVATE ...)`, linking `pico_cyw43_arch_lwip_threadsafe_background` automatically compiles `lwIP` against your root `lwipopts.h` file.
+
+---
+
+## 8. Build, Flash & Getting Started
+
+### Prerequisites
+* **Raspberry Pi Pico SDK 2.1.0+** (required for `pico2_w` `RP2350` + Bluetooth Classic support)
+* `cmake` ($\ge 3.22$), `arm-none-eabi-gcc`, and `ninja` or `make`
+
+### 1. Compile the Firmware
 ```bash
-git clone https://github.com/<your-username>/dolphinbar-diy.git
-cd dolphinbar-diy
-
-# Copy dhcpserver.c and dhcpserver.h from pico-examples/pico_w/wifi/access_point/dhcpserver/
-mkdir -p dhcpserver
-cp $PICO_SDK_PATH/../pico-examples/pico_w/wifi/access_point/dhcpserver/dhcpserver.* dhcpserver/
+git clone https://github.com/Gizmo-HA/Dolphin_Bar_DIY.git
+cd Dolphin_Bar_DIY
+export PICO_SDK_PATH=/path/to/pico-sdk
 
 cmake -B build -DPICO_BOARD=pico2_w
 cmake --build build -j
 ```
 
-### 3. Flash to Raspberry Pi Pico 2 W
-1. Hold the **`BOOTSEL`** button on your Pico 2 W while plugging it into your computer via USB.
-2. Copy `build/pico_dolphinbar.uf2` onto the mounted `RP2350` mass-storage volume. The board will reboot automatically as a **Mode 4 DolphinBar (`057e:0306`)**.
+### 2. Flash to the Pico 2 W
+1. Hold down the **BOOTSEL** button on the Raspberry Pi Pico 2 W while plugging it into your computer via USB.
+2. Copy `build/pico_dolphinbar.uf2` onto the mounted `RP2350` mass-storage drive.
 
-### 4. Pair Your Controllers & Play *Family Ski* on Android
-1. **Connect via Web UI (First-Time Setup):**
-   - Join the Wi-Fi network **`Pico-DolphinBar`** (default WPA2 password: `DolphinBar2026`).
-   - Open `[http://192.168.4.1](https://www.google.com/url?q=http%3A%2F%2F192.168.4.1)` in your browser and log in (default HTTP password: `admin1234`).
-   - Press the **red `SYNC` button** inside your Wiimote battery compartment (and inside your Wii Balance Board battery compartment), clicking **Sync Permanent** on the dashboard for each peripheral.
-   - Click **Enable Sensor Test Mode** to verify your Wiimote buttons, Nunchuk, IR camera dots (with your battery IR bar switched on), and Balance Board Center of Gravity!
-2. **Disable Wi-Fi for Zero-Latency Gameplay:**
-   - Click **Turn Wi-Fi OFF (Anti-Interference)** on the Web UI (or hold `HOME + Plus + Minus` on your Wiimote for $1\text{ s}$).
-3. **Launch Dolphin on Android:**
-   - Plug the Pico 2 W into your Android phone/tablet using a **USB OTG adapter**.
-   - Accept the Android prompt: *"Allow Dolphin Emulator to access Mayflash Wiimote PC Adapter?"*.
-   - In Dolphin settings, set Wiimote 1 to **Emulated $\rightarrow$ Real Wiimote** (or enable *Continuous Scanning*) and Balance Board to **Real Balance Board**. Launch *Family Ski* and hit the slopes!
+### 3. Play on Android (Dolphin Emulator)
+1. Turn on your battery-powered IR LED bar (or use Variant B's built-in IR LEDs) and place it above or below your phone/tablet/TV screen.
+2. Plug the Pico 2 W into your Android phone using a **USB OTG adapter**.
+3. Open **Dolphin Emulator** $\rightarrow$ accept the Android USB permission prompt for `Mayflash Wiimote PC Adapter` (`057e:0306`).
+4. In Dolphin Controller Settings, set **Wii Remote 1** to **Emulated / Real Wii Remote (DolphinBar)** and enable **Continuous Scanning** (or pair beforehand via the Web UI).
+5. Pair your Wiimote (+ Nunchuk) and Wii Balance Board, turn off the Pico's Wi-Fi AP via `HOME + Plus + Minus` to free the $2.4\text{ GHz}$ band, and launch ***Family Ski***!
 
 ---
 
-## 8. Roadmap & Future Improvements
+## 9. Web Dashboard & Troubleshooting Tools
 
-- **Advanced IR Camera Mouse Smoothing (Mode 2):** Implement 2-point IR bar roll compensation and Kalman filtering so Mode 2 works as a jitter-free absolute HID touchscreen/lightgun pointer on PC and RetroArch.
-- **Full Extension & Calibration Decoding in Web UI:** Read and apply the factory calibration blocks from the Balance Board (`0x04A40024`) and Nunchuk/MotionPlus (`0x04A400F0`) to display calibrated weight in kilograms ($\text{kg}$) directly on the Web Dashboard.
-- **USB-C Power Delivery (PD) OTG Splitter Guide:** Document recommended USB-C OTG + PD charging Y-adapters so Android phones can charge while powering the Pico 2 W during long gaming sessions.
-- **Web-Based Password & Button Remapping Editor:** Add a dedicated Settings tab on the Web UI to customize Wi-Fi SSID/WPA2 keys, HTTP admin password, and Mode 1–3 keybindings without recompiling.
-- **3D-Printable Enclosures:** Provide STL files for both the ultra-compact *Dongle Case* (Pico 2 W only) and the *Full Sensor Bar Shell* ($20\text{ cm}$ bar with angled $940\text{ nm}$ IR LED mounts and `SYNC`/`MODE` button caps).
-- **Wiimote Speaker Audio Streaming:** Investigate ADPCM audio report (`0x18`) pacing over L2CAP Interrupt for games that play sound effects through the Wiimote speaker.
+When Wi-Fi is active, the Pico 2 W broadcasts a secure Access Point:
+* **Default SSID:** `Pico-DolphinBar`
+* **Default WPA2 Password:** `DolphinBar2026`
+* **Dashboard URL:** `http://192.168.4.1` (protected by HTTP Basic Auth, default password: `admin1234`)
+
+### Built-in Diagnostic Capabilities
+* **Active Controller Counter (`0/4` Slots):** Displays model type (`RVL-CNT-01` vs. Balance Board `RVL-WBC-01`), Bluetooth MAC address (`BD_ADDR`), battery level, and assigned USB HID interface.
+* **Standalone Sensor Test Mode:** Toggles report mode `0x37` (Wiimote Buttons + 3-Axis Accelerometer + IR Camera + Nunchuk/Extension) and `0x32` (Balance Board 4-corner pressure sensors) even when Dolphin is not running.
+* **Live 2D HTML5 Canvas:** Plots IR camera tracking dots in real time and renders the **Wii Balance Board Center of Gravity (CoG)** reticle from the Top-Right, Bottom-Right, Top-Left, and Bottom-Left load sensors.
+* **Dual Pairing Modes:**
+  * **Permanent Sync (Red `SYNC` Button):** Computes the binary PIN from the **reversed Pico 2 W MAC address**, storing the Pico in the Wiimote's EEPROM for one-click reconnects.
+  * **Temporary Sync (`1 + 2` Buttons):** Computes the binary PIN from the **reversed Wiimote MAC address** for guest controllers.
+* **Force MAC Connection & Key Purge:** Allows entering or selecting a known `BD_ADDR` to directly open L2CAP channels `0x11`/`0x13` on stubborn controllers without waiting for Bluetooth inquiry, or purging corrupted Link Keys from Flash.
 
 ---
 
-## 9. Sources
+## 10. Roadmap & Future Improvements
 
-- [[Raspberry Pi Pico-series C/C++ SDK](https://www.google.com/url?q=https%3A%2F%2Fpip.raspberrypi.com%2Fdocuments%2FRP-009085-KB-raspberry-pi-pico-c-sdk.pdf)](https://pip.raspberrypi.com/documents/RP-009085-KB-raspberry-pi-pico-c-sdk.pdf)
-- [[Wi-Fi® and Bluetooth connectivity on Pico W-series devices](https://www.google.com/url?q=https%3A%2F%2Fpip.raspberrypi.com%2Fdocuments%2FRP-008257-DS-connecting-to-the-internet-with-pico-w.pdf)](https://pip.raspberrypi.com/documents/RP-008257-DS-connecting-to-the-internet-with-pico-w.pdf)
-- [[GitHub - wasdwasd0105/USBPods-Pico2W: Transform your Raspberry Pi Pico 2 W into a USB to Bluetooth Audio Adapter. Support LDAC, AAC and Apple AAC-ELD](https://www.google.com/url?q=https%3A%2F%2Fgithub.com%2Fwasdwasd0105%2FPicoW-usb2bt-audio)](https://github.com/wasdwasd0105/PicoW-usb2bt-audio)
-- [[Wii U Pro Archives - Julian Löhr](https://www.google.com/url?q=https%3A%2F%2Fwww.julianloehr.de%2Ftag%2Fwii-u-pro%2F)](https://www.julianloehr.de/tag/wii-u-pro/)
-- [[Setting Up The Dolphinbar On Garuda Linux · The Penguin of Darkness](https://www.google.com/url?q=https%3A%2F%2Fpenguinofdarkness.net%2F2023%2F12%2F19%2Fsetting-up-the-dolphinbar-on-garuda-linux.html)](https://penguinofdarkness.net/2023/12/19/setting-up-the-dolphinbar-on-garuda-linux.html)
-- [[Using Dolphinbar with Steam Deck : r/SteamDeck](https://www.google.com/url?q=https%3A%2F%2Fwww.reddit.com%2Fr%2FSteamDeck%2Fcomments%2Ftsfmkc%2Fusing_dolphinbar_with_steam_deck%2F)](https://www.reddit.com/r/SteamDeck/comments/tsfmkc/using_dolphinbar_with_steam_deck/)
+* [ ] **Wiimote Speaker Audio Streaming:** Support ADPCM audio reports (`0x14` / `0x18` / `0x19`) in Mode 4.
+* [ ] **3D-Printable Enclosure (`STL` / `STEP`):** Snap-fit case holding the Pico 2 W, 2 tactile buttons, and dual $940\text{ nm}$ IR LED clusters at $20\text{ cm}$ spacing with IR-transparent acrylic windows.
+* [ ] **Balance Board Calibration Tare & Weight Display (kg/lb):** Parse factory calibration blocks at register `0x04A40024` in the Web Test Mode to display calibrated weight in kilograms.
+* [ ] **Web-Based Credential Editor & OTA UF2 Reboot:** Change Wi-Fi SSID, WPA2 passphrase, HTTP admin password, and reboot into `BOOTSEL` firmware update mode directly from the browser.
+* [ ] **Auto IR Power-Save:** Automatically PWM-dim or shut off `GP16` when all Wiimotes disconnect or USB enters suspend.
+
+---
+---
+
+## 11. Sources
+
+- [Raspberry Pi Pico-series C/C++ SDK](https://pip.raspberrypi.com/documents/RP-009085-KB-raspberry-pi-pico-c-sdk.pdf)
+- [Wi-Fi® and Bluetooth connectivity on Pico W-series devices](https://pip.raspberrypi.com/documents/RP-008257-DS-connecting-to-the-internet-with-pico-w.pdf)
+- [GitHub - wasdwasd0105/USBPods-Pico2W: Transform your Raspberry Pi Pico 2 W into a USB to Bluetooth Audio Adapter. Support LDAC, AAC and Apple AAC-ELD](https://github.com/wasdwasd0105/PicoW-usb2bt-audio)
+- [Wii U Pro Archives - Julian Löhr](https://www.julianloehr.de/tag/wii-u-pro/)
+- [Setting Up The Dolphinbar On Garuda Linux · The Penguin of Darkness](https://penguinofdarkness.net/2023/12/19/setting-up-the-dolphinbar-on-garuda-linux.html)
+- [Using Dolphinbar with Steam Deck : r/SteamDeck](https://www.reddit.com/r/SteamDeck/comments/tsfmkc/using_dolphinbar_with_steam_deck/)
